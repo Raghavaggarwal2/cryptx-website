@@ -1,0 +1,18 @@
+{
+  "_description": "iOS distribution configuration. Decoupled from UI so the route can change without rewriting components. The website never shows a fake install button. See docs/DISTRIBUTION.md.",
+  "platform": "ios",
+  "status": "coming_soon",
+  "distribution": {
+    "app_store": {
+      "enabled": false,
+      "appStoreUrl": "REPLACE_WITH_REAL_APP_STORE_URL"
+    },
+    "eu_web": {
+      "enabled": false,
+      "installPackageUrl": "REPLACE_WITH_REAL_EU_INSTALL_PACKAGE_URL",
+      "installUrl": "REPLACE_WITH_REAL_EU_INSTALL_URL"
+    }
+  },
+  "minimumIosVersion": "15.0",
+  "notes": "No approved App Store release or EU web-distribution configuration exists yet. Showing an honest 'coming soon' notice."
+}

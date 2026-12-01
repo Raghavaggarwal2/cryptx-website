@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --bg: #fafafa;
+  --bg-soft: #f4f4f5;
+  --ink: #09090b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-[#fafafa] text-[#09090b] antialiased;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Visible, consistent focus for keyboard users (WCAG 2.2). */
+  :focus-visible {
+    outline: 2px solid theme("colors.brand.600");
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: theme("colors.brand.200");
+    color: theme("colors.ink.DEFAULT");
+  }
+
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .cx-container {
+    @apply mx-auto w-full max-w-container px-6 sm:px-8 lg:px-12;
+  }
+
+  .cx-section {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  .cx-eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-xs font-medium text-slatey;
+  }
+
+  .cx-card {
+    @apply rounded-2xl border border-ink/[0.08] bg-white shadow-soft transition-colors duration-150;
+  }
+
+  .cx-link {
+    @apply text-brand-700 underline-offset-4 hover:underline dark:text-brand-400;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Respect reduced-motion preferences (WCAG 2.2). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Dark mode palette (Obsidian / Ink ramp, toggled via .dark on <html>). */
+.dark {
+  color-scheme: dark;
+}
+.dark body {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+.dark .cx-card {
+  background-color: #111114;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+.dark .cx-eyebrow {
+  color: #a1a1aa;
+}
+
+/* Custom CryptX Scrollbar (thin obsidian/cobalt rail) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(17, 24, 39, 0.22) #fafafa;
+}
+html.dark {
+  scrollbar-color: rgba(255, 255, 255, 0.2) #09090b;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #fafafa;
+  border-left: 1px solid rgba(17, 24, 39, 0.06);
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(17, 24, 39, 0.2);
+  border-radius: 9999px;
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+  transition: background-color 150ms ease;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: #2563eb;
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: #1d4ed8;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #09090b;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #60a5fa;
+}
+.dark ::-webkit-scrollbar-thumb:active {
+  background-color: #3b82f6;
+}
+
+/* Hide native pointer when CryptX reticle cursor is active on desktop */
+@media (pointer: fine) {
+  html.cx-custom-cursor,
+  html.cx-custom-cursor * {
+    cursor: none !important;
+  }
+  html.cx-custom-cursor input,
+  html.cx-custom-cursor textarea,
+  html.cx-custom-cursor select {
+    cursor: text !important;
+  }
+}

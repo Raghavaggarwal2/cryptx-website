@@ -1,0 +1,56 @@
+import {
+  Lock,
+  FileText,
+  Wand2,
+  HeartPulse,
+  Fingerprint,
+  FolderTree,
+  Search,
+  Database,
+  KeyRound,
+  ShieldCheck,
+  RefreshCw,
+  Globe,
+  Watch,
+  Shield,
+  ShieldAlert,
+  Key,
+  Smartphone,
+  CloudOff,
+  UserX,
+  Eye,
+  CheckCircle2,
+  Cpu,
+  LockKeyhole,
+} from "lucide-react";
+
+const ICONS = {
+  Lock,
+  FileText,
+  Wand2,
+  HeartPulse,
+  Fingerprint,
+  FolderTree,
+  Search,
+  Database,
+  KeyRound,
+  ShieldCheck,
+  RefreshCw,
+  Globe,
+  Watch,
+  Shield,
+  ShieldAlert,
+  Key,
+  Smartphone,
+  CloudOff,
+  UserX,
+  Eye,
+  CheckCircle2,
+  Cpu,
+  LockKeyhole,
+};
+
+export default function Icon({ name, ...props }) {
+  const Cmp = ICONS[name] || Shield;
+  return <Cmp {...props} />;
+}

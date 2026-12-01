@@ -1,0 +1,206 @@
+name: Release Android APK
+
+on:
+  # Manual, parameterized release. Requires a signed APK supplied as an artifact
+  # named "android-apk" (file: cryptx-<version>.apk) plus the inputs below.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, e.g. 1.0.0"
+        required: true
+      version_code:
+        description: "Android versionCode, e.g. 1"
+        required: true
+      release_date:
+        description: "Release date (YYYY-MM-DD)"
+        required: true
+        default: "2026-12-01"
+      min_android:
+        description: "Minimum Android version, e.g. 8.0"
+        required: true
+        default: "8.0"
+      channel:
+        description: "Channel"
+        required: true
+        default: "stable"
+  # Validate metadata on PRs without publishing anything.
+  pull_request:
+    paths:
+      - "public/releases/**"
+      - "scripts/validate-release.js"
+
+permissions:
+  contents: write
+
+jobs:
+  validate-metadata:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate release metadata
+        run: node scripts/validate-release.js
+
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java (for keytool)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Download signed APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: apk-in
+
+      - name: Locate APK
+        id: locate
+        run: |
+          APK=$(find apk-in -name '*.apk' -print -quit)
+          if [ -z "$APK" ]; then
+            echo "::error::No .apk found in android-apk artifact."
+            exit 1
+          fi
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if debug build
+        run: |
+          if unzip -l "${{ steps.locate.outputs.apk }}" | grep -q 'META-INF/.*DEBUG'; then
+            echo "::error::APK appears to be a DEBUG build. Refusing to publish."
+            exit 1
+          fi
+
+      - name: Verify APK signature
+        run: |
+          if ! keytool -printcert -jarfile "${{ steps.locate.outputs.apk }}" >/dev/null 2>&1; then
+            echo "::error::APK is not signed or signature is invalid."
+            exit 1
+          fi
+
+      - name: Extract signing certificate SHA-256
+        id: cert
+        run: |
+          CERT=$(keytool -printcert -jarfile "${{ steps.locate.outputs.apk }}" \
+            | awk '/SHA256:/{getline; gsub(/[^0-9A-Fa-f]/,""); print; exit}')
+          CERT=$(echo "$CERT" | tr 'A-F' 'a-f')
+          if [ "${#CERT}" -ne 64 ]; then
+            echo "::error::Could not extract a 64-char signing certificate SHA-256."
+            exit 1
+          fi
+          echo "sha256=$CERT" >> "$GITHUB_OUTPUT"
+
+      - name: Guard — certificate must match approved identity
+        env:
+          APPROVED: ${{ secrets.APPROVED_SIGNING_CERT_SHA256 }}
+          ACTUAL: ${{ steps.cert.outputs.sha256 }}
+        run: |
+          if [ -z "$APPROVED" ]; then
+            echo "::error::APPROVED_SIGNING_CERT_SHA256 secret is not configured."
+            exit 1
+          fi
+          if [ "$(echo $APPROVED | tr 'A-F' 'a-f')" != "$ACTUAL" ]; then
+            echo "::error::Signing certificate does not match the approved release identity."
+            echo "Approved: $APPROVED"
+            echo "Actual:   $ACTUAL"
+            exit 1
+          fi
+          echo "✅ Signing certificate matches approved identity."
+
+      - name: Compute APK SHA-256
+        id: hash
+        run: |
+          SUM=$(sha256sum "${{ steps.locate.outputs.apk }}" | awk '{print $1}')
+          echo "sha256=$SUM" >> "$GITHUB_OUTPUT"
+
+      - name: Get APK size
+        id: size
+        run: |
+          BYTES=$(stat -c%s "${{ steps.locate.outputs.apk }}")
+          echo "bytes=$BYTES" >> "$GITHUB_OUTPUT"
+
+      - name: Validate existing metadata
+        run: node scripts/validate-release.js
+
+      - name: Publish release metadata
+        env:
+          VERSION: ${{ github.event.inputs.version }}
+          VERSION_CODE: ${{ github.event.inputs.version_code }}
+          RELEASE_DATE: ${{ github.event.inputs.release_date }}
+          MIN_ANDROID: ${{ github.event.inputs.min_android }}
+          CHANNEL: ${{ github.event.inputs.channel }}
+          APK_NAME: cryptx-${{ github.event.inputs.version }}.apk
+          APK_SHA: ${{ steps.hash.outputs.sha256 }}
+          APK_BYTES: ${{ steps.size.outputs.bytes }}
+          CERT_SHA: ${{ steps.cert.outputs.sha256 }}
+          DOWNLOAD_BASE: ${{ vars.NEXT_PUBLIC_DOWNLOAD_BASE_URL || 'https://downloads.cryptx.example' }}
+          RELEASE_NOTES: /releases/${{ github.event.inputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const p = "public/releases/android/stable.json";
+            const meta = {
+              platform: "android",
+              channel: process.env.CHANNEL,
+              available: true,
+              status: "stable",
+              version: process.env.VERSION,
+              versionCode: Number(process.env.VERSION_CODE),
+              releaseDate: process.env.RELEASE_DATE,
+              minimumAndroidVersion: process.env.MIN_ANDROID,
+              fileName: process.env.APK_NAME,
+              downloadUrl: process.env.DOWNLOAD_BASE.replace(/\/$/,"") + "/android/" + process.env.APK_NAME,
+              fileSizeBytes: Number(process.env.APK_BYTES),
+              sha256: process.env.APK_SHA,
+              signingCertificateSha256: process.env.CERT_SHA,
+              releaseNotes: process.env.RELEASE_NOTES,
+              notes: "Published via GitHub Actions release workflow."
+            };
+            fs.writeFileSync(p, JSON.stringify(meta, null, 2) + "\n");
+            console.log("Wrote", p);
+          '
+
+      - name: Re-validate published metadata
+        run: |
+          node scripts/validate-release.js
+          # The script exits non-zero on errors; a released APK must be available=true and pass.
+
+      - name: Upload immutable APK to release storage (R2 / S3-compatible)
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.RELEASE_STORAGE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.RELEASE_STORAGE_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ vars.RELEASE_STORAGE_REGION || 'auto' }}
+          ENDPOINT: ${{ vars.RELEASE_STORAGE_ENDPOINT }}
+          BUCKET: ${{ vars.RELEASE_STORAGE_BUCKET }}
+        run: |
+          if [ -z "$BUCKET" ] || [ -z "$ENDPOINT" ]; then
+            echo "::error::Release storage bucket/endpoint not configured."
+            exit 1
+          fi
+          # Versioned, immutable object name.
+          aws s3 cp "${{ steps.locate.outputs.apk }}" \
+            "s3://$BUCKET/android/cryptx-${{ github.event.inputs.version }}.apk" \
+            --endpoint-url "$ENDPOINT" --metadata immutable=true
+
+      - name: Commit updated metadata
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(release): publish CryptX ${{ github.event.inputs.version }}"
+          file_pattern: "public/releases/android/stable.json"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ github.event.inputs.version }}
+        run: |
+          gh release create "v$VERSION" \
+            --title "CryptX $VERSION" \
+            --notes "Android release $VERSION. Verify the checksum and signing certificate on the download page." \
+            || echo "Release may already exist; continuing."

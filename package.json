@@ -1,0 +1,31 @@
+{
+  "name": "cryptx-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Official marketing and app-distribution website for CryptX, a privacy-first, local-first mobile password manager.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "validate:release": "node scripts/validate-release.js"
+  },
+  "dependencies": {
+    "framer-motion": "11.5.6",
+    "lucide-react": "0.441.0",
+    "motion": "^12.43.0",
+    "next": "^14.2.35",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "autoprefixer": "10.4.20",
+    "eslint": "8.57.1",
+    "eslint-config-next": "^14.2.35",
+    "postcss": "8.4.47",
+    "tailwindcss": "3.4.13"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

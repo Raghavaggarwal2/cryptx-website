@@ -1,0 +1,18 @@
+{
+  "_description": "Source of truth for the Android download. While `available` is false, the website shows a safe 'not available yet' state and never exposes placeholder download links. Replace the REPLACE_WITH_* values with real, signed-APK data and set available=true to publish. See docs/DISTRIBUTION.md and scripts/validate-release.js.",
+  "platform": "android",
+  "channel": "stable",
+  "available": false,
+  "status": "coming_soon",
+  "version": "1.0.0",
+  "versionCode": 1,
+  "releaseDate": "REPLACE_WITH_REAL_RELEASE_DATE",
+  "minimumAndroidVersion": "8.0",
+  "fileName": "cryptx-1.0.0.apk",
+  "downloadUrl": "https://downloads.example.com/android/cryptx-1.0.0.apk",
+  "fileSizeBytes": 0,
+  "sha256": "REPLACE_WITH_REAL_SHA256",
+  "signingCertificateSha256": "REPLACE_WITH_REAL_CERTIFICATE_FINGERPRINT",
+  "releaseNotes": "/releases/1.0.0",
+  "notes": "Genuine production APK not yet built. Publishing blocked until a signed release exists and metadata is validated."
+}
