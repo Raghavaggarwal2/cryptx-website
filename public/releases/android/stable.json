@@ -1,18 +1,18 @@
 {
-  "_description": "Source of truth for the Android download. While `available` is false, the website shows a safe 'not available yet' state and never exposes placeholder download links. Replace the REPLACE_WITH_* values with real, signed-APK data and set available=true to publish. See docs/DISTRIBUTION.md and scripts/validate-release.js.",
+  "_description": "Source of truth for the Android download. See docs/DISTRIBUTION.md and scripts/validate-release.js.",
   "platform": "android",
   "channel": "stable",
-  "available": false,
-  "status": "coming_soon",
+  "available": true,
+  "status": "available",
   "version": "1.0.0",
   "versionCode": 1,
-  "releaseDate": "REPLACE_WITH_REAL_RELEASE_DATE",
+  "releaseDate": "2026-12-01",
   "minimumAndroidVersion": "8.0",
-  "fileName": "cryptx-1.0.0.apk",
-  "downloadUrl": "https://downloads.example.com/android/cryptx-1.0.0.apk",
-  "fileSizeBytes": 0,
-  "sha256": "REPLACE_WITH_REAL_SHA256",
-  "signingCertificateSha256": "REPLACE_WITH_REAL_CERTIFICATE_FINGERPRINT",
+  "fileName": "app-release.apk",
+  "downloadUrl": "https://github.com/Raghavaggarwal2/cryptx-website/releases/download/v1.0.0/app-release.apk",
+  "fileSizeBytes": 61442827,
+  "sha256": "f5be871ad7ec1ee7deb1404114b302bf4bee848e65108833d452798dcda3ffb7",
+  "signingCertificateSha256": "1a7115cf5cb6befd48589e827bfd1cb3bfdee24997dc8813b075d7e714f5b85f",
   "releaseNotes": "/releases/1.0.0",
-  "notes": "Genuine production APK not yet built. Publishing blocked until a signed release exists and metadata is validated."
+  "notes": "Initial public Android release of CryptX v1.0.0."
 }
