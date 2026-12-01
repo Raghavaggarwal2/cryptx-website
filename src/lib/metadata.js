@@ -4,6 +4,19 @@
  * are not fabricated production facts.
  */
 
+function normalizeUrl(raw, fallback) {
+  const value = (raw || "").trim().replace(/\/+$/, "");
+  if (!value) {
+    return process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : fallback;
+  }
+  const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(candidate).toString().replace(/\/+$/, "");
+  } catch {
+    return fallback;
+  }
+}
+
 export const SITE = {
   name: "CryptX",
   shortName: "CryptX",
@@ -11,11 +24,11 @@ export const SITE = {
   heroHeadline: "Your passwords. Your device. Your control.",
   description:
     "CryptX is a privacy-first, local-first password manager. No account, no cloud, no compromise — your encrypted vault stays on your device, under your control.",
-  // Placeholder domain. Replace with the real official domain before launch.
-  url: process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://cryptx.example",
-  downloadBaseUrl:
-    process.env.NEXT_PUBLIC_DOWNLOAD_BASE_URL?.replace(/\/$/, "") ||
-    "https://downloads.cryptx.example",
+  url: normalizeUrl(process.env.NEXT_PUBLIC_SITE_URL, "https://cryptx.example"),
+  downloadBaseUrl: normalizeUrl(
+    process.env.NEXT_PUBLIC_DOWNLOAD_BASE_URL,
+    "https://downloads.cryptx.example"
+  ),
   contactEmail: process.env.CONTACT_EMAIL || "raghav05.work@gmail.com",
   securityEmail: process.env.CONTACT_EMAIL || "raghav05.work@gmail.com",
   twitter: "@cryptx",
