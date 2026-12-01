@@ -13,6 +13,6 @@
   "fileSizeBytes": 61442827,
   "sha256": "f5be871ad7ec1ee7deb1404114b302bf4bee848e65108833d452798dcda3ffb7",
   "signingCertificateSha256": "1a7115cf5cb6befd48589e827bfd1cb3bfdee24997dc8813b075d7e714f5b85f",
-  "releaseNotes": "/releases/1.0.0",
+  "releaseNotes": "/releases",
   "notes": "Initial public Android release of CryptX v1.0.0."
 }

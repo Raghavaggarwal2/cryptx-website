@@ -6,16 +6,14 @@ import {
   Download,
   Smartphone,
   ShieldCheck,
-  FileCheck,
-  Fingerprint,
   AlertTriangle,
   Info,
   ExternalLink,
   RefreshCw,
 } from "lucide-react";
 import AppleIcon from "@/components/ui/AppleIcon";
-import Badge from "@/components/ui/Badge";
 import CopyButton from "@/components/ui/CopyButton";
+import VaultSpotlight from "@/components/ui/VaultSpotlight";
 import {
   validateAndroidRelease,
   validateIosConfig,
@@ -27,14 +25,16 @@ import { detectPlatform } from "@/lib/platform";
 function CodeBlock({ label, value, copyLabel }) {
   if (!value) return null;
   return (
-    <div className="rounded-xl border border-hair bg-[#0b1020] p-3 dark:border-ink-muted">
-      <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          {label}
-        </span>
-        <CopyButton value={value} label={copyLabel || "Copy"} className="border-white/10 bg-white/5 text-slate-200" />
+    <div className="rounded-xl border border-ink/[0.08] bg-[#09090b] p-3.5 dark:border-white/[0.08]">
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] text-[#a1a1aa]">{label}</span>
+        <CopyButton
+          value={value}
+          label={copyLabel || "Copy"}
+          className="border-white/10 bg-white/5 text-[#f4f4f5] hover:bg-white/10"
+        />
       </div>
-      <p className="break-all font-mono text-[12px] leading-relaxed text-emerald-300">{value}</p>
+      <p className="break-all font-mono text-xs leading-relaxed text-[#4cc38a]">{value}</p>
     </div>
   );
 }
@@ -42,9 +42,11 @@ function CodeBlock({ label, value, copyLabel }) {
 function DetailRow({ label, value }) {
   if (!value) return null;
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-hair py-2.5 last:border-0 dark:border-ink-muted">
-      <span className="text-sm text-slatey">{label}</span>
-      <span className="text-right text-sm font-semibold text-ink dark:text-white">{value}</span>
+    <div className="flex items-center justify-between gap-4 border-b border-ink/[0.08] py-2.5 last:border-0 dark:border-white/[0.08]">
+      <span className="text-sm text-slatey dark:text-[#a1a1aa]">{label}</span>
+      <span className="text-right font-mono text-xs font-medium tabular-nums text-ink dark:text-[#f4f4f5]">
+        {value}
+      </span>
     </div>
   );
 }
@@ -53,7 +55,6 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
   const [android, setAndroid] = useState(initialAndroid || null);
   const [ios, setIos] = useState(initialIos || null);
   const [status, setStatus] = useState(initialAndroid || initialIos ? "ready" : "loading");
-  const [error, setError] = useState(null);
   const [detected, setDetected] = useState(null);
 
   useEffect(() => {
@@ -75,9 +76,8 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
         setAndroid(a);
         setIos(i);
         setStatus("ready");
-      } catch (e) {
+      } catch {
         if (cancelled) return;
-        setError(e?.message || "Failed to load release metadata.");
         setStatus("error");
       }
     })();
@@ -89,25 +89,27 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
   if (status === "loading") {
     return (
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="cx-card h-72 animate-pulse bg-slate-50 dark:bg-ink-soft" />
-        <div className="cx-card h-72 animate-pulse bg-slate-50 dark:bg-ink-soft" />
+        <div className="cx-card h-72 bg-[#eceff4] dark:bg-[#111114]" />
+        <div className="cx-card h-72 bg-[#eceff4] dark:bg-[#111114]" />
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <div className="cx-card flex flex-col items-center gap-4 p-10 text-center">
-        <AlertTriangle className="text-warn-500" />
-        <p className="text-slatey">We couldn&apos;t load the release information.</p>
+      <VaultSpotlight className="flex flex-col items-center gap-4 py-12 text-center">
+        <AlertTriangle className="text-warn-500" size={20} strokeWidth={1.5} />
+        <p className="text-sm text-slatey dark:text-[#a1a1aa]">
+          We couldn&apos;t load the release information.
+        </p>
         <button
           type="button"
           onClick={() => setStatus("loading")}
-          className="inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white dark:bg-[#f4f4f5] dark:text-[#09090b]"
         >
-          <RefreshCw size={15} /> Try again
+          <RefreshCw size={15} strokeWidth={1.5} /> Try again
         </button>
-      </div>
+      </VaultSpotlight>
     );
   }
 
@@ -116,41 +118,46 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
 
   const detectedHint =
     detected === "android"
-      ? "You appear to be on Android — the Android option is first below, but iOS info is shown too."
+      ? "Detected Android — the Android APK download is ready below."
       : detected === "ios"
-        ? "You appear to be on iOS — see the iOS status below. The Android option is also available."
+        ? "Detected iOS — see the iOS availability status below."
         : null;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {detectedHint ? (
-        <p className="mx-auto flex max-w-2xl items-center gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-800 dark:border-ink-muted dark:bg-ink-soft dark:text-brand-200">
-          <Info size={16} className="shrink-0" /> {detectedHint}
-        </p>
+        <div className="flex items-center gap-2.5 rounded-xl border border-ink/[0.08] bg-white px-4 py-3 font-mono text-xs text-slatey dark:border-white/[0.08] dark:bg-[#111114] dark:text-[#a1a1aa]">
+          <Info size={15} strokeWidth={1.5} className="shrink-0 text-brand-600 dark:text-brand-400" />
+          <span>{detectedHint}</span>
+        </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {/* ---------- Android ---------- */}
-        <div className="cx-card overflow-hidden p-0">
-          <div className="flex items-center justify-between border-b border-hair bg-brand-50/60 px-6 py-4 dark:border-ink-muted dark:bg-ink-soft/60">
+        <VaultSpotlight className="!p-0">
+          <div className="flex items-center justify-between border-b border-ink/[0.08] px-6 py-4 dark:border-white/[0.08]">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
-                <Smartphone size={20} />
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eceff4] text-[#4b5565] dark:bg-[#1a1a1e] dark:text-[#a1a1aa]">
+                <Smartphone size={18} strokeWidth={1.5} />
               </span>
               <div>
-                <h2 className="text-base font-bold text-ink dark:text-white">CryptX for Android</h2>
-                <p className="text-xs text-slatey">Official signed APK</p>
+                <h2 className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                  CryptX for Android
+                </h2>
+                <p className="font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
+                  Official signed APK
+                </p>
               </div>
             </div>
-            {av.available ? (
-              <Badge tone="success">
-                <FileCheck size={12} /> Available
-              </Badge>
-            ) : (
-              <Badge tone="warn">
-                <AlertTriangle size={12} /> Not available yet
-              </Badge>
-            )}
+            <span
+              className={`font-mono text-xs ${
+                av.available
+                  ? "text-success-600 dark:text-success-500"
+                  : "text-warn-600 dark:text-warn-500"
+              }`}
+            >
+              {av.available ? "available" : "coming soon"}
+            </span>
           </div>
 
           <div className="p-6">
@@ -167,9 +174,9 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
                   href={android.downloadUrl}
                   download={android.fileName}
                   rel="noopener"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700"
+                  className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-brand-700 active:scale-[0.98] dark:bg-[#f4f4f5] dark:text-[#09090b] dark:hover:bg-white"
                 >
-                  <Download size={18} /> Download APK
+                  <Download size={16} strokeWidth={1.5} /> Download APK
                 </a>
 
                 <div className="mt-6 space-y-3">
@@ -181,148 +188,165 @@ export default function DownloadClient({ initialAndroid, initialIos }) {
                   />
                 </div>
 
-                <div className="mt-5 flex flex-wrap gap-3 text-sm">
-                  <Link href="/installation" className="cx-link font-semibold">
+                <div className="mt-5 flex flex-wrap gap-4 text-sm">
+                  <Link href="/installation" className="cx-link font-medium">
                     Installation guide →
                   </Link>
                   {android.releaseNotes ? (
-                    <Link href={android.releaseNotes} className="cx-link font-semibold">
+                    <Link href={android.releaseNotes} className="cx-link font-medium">
                       Release notes →
                     </Link>
                   ) : null}
                 </div>
               </>
             ) : (
-              <div className="flex flex-col items-center gap-4 py-6 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-warn-50 text-warn-600 dark:bg-warn-700/15 dark:text-warn-500">
-                  <AlertTriangle size={24} />
-                </span>
-                <div>
-                  <p className="text-base font-bold text-ink dark:text-white">
-                    Android download not available yet
-                  </p>
-                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slatey">
-                    The official, signed CryptX APK hasn&apos;t been published yet. When it is, this page
-                    will automatically show the verified version, file size, SHA-256 checksum, and signing
-                    certificate fingerprint — no website edits required.
-                  </p>
-                </div>
+              <div className="flex flex-col items-start gap-4 py-4">
+                <p className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                  Android download not available yet
+                </p>
+                <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                  The official, signed CryptX APK hasn&apos;t been published yet. When it is, this
+                  card will automatically display the version, file size, SHA-256 checksum, and signing
+                  certificate fingerprint.
+                </p>
                 <Link
                   href="/installation"
-                  className="inline-flex items-center gap-2 rounded-full border border-hair px-5 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-brand-300 hover:text-brand-700 dark:border-ink-muted dark:text-slate-200"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink/[0.12] px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-[#eceff4] dark:border-white/[0.12] dark:text-[#f4f4f5] dark:hover:bg-[#1a1a1e]"
                 >
                   Read the installation guide
                 </Link>
               </div>
             )}
           </div>
-        </div>
+        </VaultSpotlight>
 
-        {/* ---------- iOS ---------- */}
-        <div className="cx-card overflow-hidden p-0">
-          <div className="flex items-center justify-between border-b border-hair bg-brand-50/60 px-6 py-4 dark:border-ink-muted dark:bg-ink-soft/60">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-white dark:bg-white dark:text-ink">
-                <AppleIcon size={20} />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-ink dark:text-white">CryptX for iOS</h2>
-                <p className="text-xs text-slatey">App Store / EU web distribution</p>
-              </div>
-            </div>
-            {iv.status === "app_store" ? (
-              <Badge tone="success">
-                <FileCheck size={12} /> App Store
-              </Badge>
-            ) : iv.status === "eu_web" ? (
-              <Badge tone="success">
-                <FileCheck size={12} /> EU web
-              </Badge>
-            ) : (
-              <Badge tone="warn">
-                <AlertTriangle size={12} /> Coming soon
-              </Badge>
-            )}
-          </div>
-
-          <div className="p-6">
-            {iv.status === "app_store" ? (
-              <>
-                <p className="text-sm leading-relaxed text-slatey">
-                  CryptX is available on the App Store. Tap below to open the official product page.
-                </p>
-                <a
-                  href={ios.distribution.app_store.appStoreUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-ink-soft dark:bg-white dark:text-ink dark:hover:bg-slate-200"
-                >
-                  <AppleIcon size={18} /> Download on the App Store
-                </a>
-              </>
-            ) : iv.status === "eu_web" ? (
-              <>
-                <p className="text-sm leading-relaxed text-slatey">
-                  Approved EU web distribution is configured. Use Apple&apos;s required installation flow to
-                  install CryptX on your device.
-                </p>
-                <a
-                  href={ios.distribution.eu_web.installUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-bold text-white transition hover:bg-ink-soft dark:bg-white dark:text-ink dark:hover:bg-slate-200"
-                >
-                  <AppleIcon size={18} /> Install via Apple (EU)
-                </a>
-              </>
-            ) : (
-              <div className="flex flex-col items-center gap-4 py-6 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-warn-50 text-warn-600 dark:bg-warn-700/15 dark:text-warn-500">
-                  <AppleIcon size={24} />
+        {/* ---------- Right column: iOS + Verification ---------- */}
+        <div className="space-y-6">
+          <VaultSpotlight className="!p-0">
+            <div className="flex items-center justify-between border-b border-ink/[0.08] px-6 py-4 dark:border-white/[0.08]">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eceff4] text-ink dark:bg-[#1a1a1e] dark:text-[#f4f4f5]">
+                  <AppleIcon size={18} />
                 </span>
                 <div>
-                  <p className="text-base font-bold text-ink dark:text-white">
-                    iOS version coming soon
-                  </p>
-                  <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slatey">
-                    CryptX for iPhone isn&apos;t available to install yet. We won&apos;t show a fake install
-                    button — when an official App Store release or approved EU web distribution is ready,
-                    this page will link to it directly.
+                  <h2 className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                    CryptX for iOS
+                  </h2>
+                  <p className="font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
+                    App Store / EU web distribution
                   </p>
                 </div>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-hair px-5 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-brand-300 hover:text-brand-700 dark:border-ink-muted dark:text-slate-200"
-                >
-                  Get notified / contact us
-                </Link>
               </div>
-            )}
-          </div>
-        </div>
-      </div>
+              <span
+                className={`font-mono text-xs ${
+                  iv.status === "app_store" || iv.status === "eu_web"
+                    ? "text-success-600 dark:text-success-500"
+                    : "text-warn-600 dark:text-warn-500"
+                }`}
+              >
+                {iv.status === "app_store"
+                  ? "app store"
+                  : iv.status === "eu_web"
+                    ? "eu web"
+                    : "coming soon"}
+              </span>
+            </div>
 
-      {/* Verification callout */}
-      <div className="cx-card flex flex-col items-start gap-4 border-brand-200 bg-brand-50/50 p-6 sm:flex-row sm:items-center sm:justify-between dark:border-ink-muted dark:bg-ink-soft/50">
-        <div className="flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 shrink-0 text-brand-600" size={20} />
-          <div>
-            <p className="text-sm font-bold text-ink dark:text-white">
-              Only download CryptX from this official website
-            </p>
-            <p className="mt-1 text-sm text-slatey">
-              Verify the release checksum and signing certificate before installing. A checksum shown
-              beside a file is a helpful check, but the signing certificate is the stronger proof of
-              authenticity.
-            </p>
-          </div>
+            <div className="p-6">
+              {iv.status === "app_store" ? (
+                <>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    CryptX is available on the App Store. Tap below to open the official product page.
+                  </p>
+                  <a
+                    href={ios.distribution.app_store.appStoreUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-brand-700 active:scale-[0.98] dark:bg-[#f4f4f5] dark:text-[#09090b] dark:hover:bg-white"
+                  >
+                    <AppleIcon size={17} /> Download on the App Store
+                  </a>
+                </>
+              ) : iv.status === "eu_web" ? (
+                <>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    Approved EU web distribution is configured. Use Apple&apos;s required installation
+                    flow to install CryptX on your device.
+                  </p>
+                  <a
+                    href={ios.distribution.eu_web.installUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand-600 px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-brand-700 active:scale-[0.98] dark:bg-[#f4f4f5] dark:text-[#09090b] dark:hover:bg-white"
+                  >
+                    <AppleIcon size={17} /> Install via Apple (EU)
+                  </a>
+                </>
+              ) : (
+                <div className="flex flex-col items-start gap-4 py-2">
+                  <p className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                    iOS version coming soon
+                  </p>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    CryptX for iPhone isn&apos;t available to install yet. We don&apos;t show a fake
+                    install button — when an official App Store release or approved EU web distribution
+                    is ready, this page will link to it directly.
+                  </p>
+                  <Link
+                    href="/contact"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-ink/[0.12] px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-[#eceff4] dark:border-white/[0.12] dark:text-[#f4f4f5] dark:hover:bg-[#1a1a1e]"
+                  >
+                    Get notified / contact us
+                  </Link>
+                </div>
+              )}
+            </div>
+          </VaultSpotlight>
+
+          {/* Verification card stacked under iOS to balance columns */}
+          <VaultSpotlight>
+            <div className="flex items-start gap-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#eceff4] text-brand-600 dark:bg-[#1a1a1e] dark:text-brand-400">
+                <ShieldCheck size={18} strokeWidth={1.5} />
+              </span>
+              <div>
+                <h3 className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                  Verify before installing
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                  Only download CryptX from this official website. Compare the file&apos;s SHA-256
+                  checksum and signing certificate against the values on the left before installing.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-ink/[0.08] pt-4 dark:border-white/[0.08]">
+              <ul className="space-y-2 text-sm text-slatey dark:text-[#a1a1aa]">
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-600 dark:text-brand-400">01</span>
+                  <span>Confirm the downloaded filename and byte size match.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-600 dark:text-brand-400">02</span>
+                  <span>Verify the SHA-256 hash matches the published checksum.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-brand-600 dark:text-brand-400">03</span>
+                  <span>Check the signing certificate fingerprint in your installer.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/installation#verify"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink/[0.12] px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-[#eceff4] dark:border-white/[0.12] dark:text-[#f4f4f5] dark:hover:bg-[#1a1a1e]"
+              >
+                Verification commands <ExternalLink size={14} strokeWidth={1.5} />
+              </Link>
+            </div>
+          </VaultSpotlight>
         </div>
-        <Link
-          href="/installation#verify"
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700"
-        >
-          How to verify <ExternalLink size={14} />
-        </Link>
       </div>
     </div>
   );

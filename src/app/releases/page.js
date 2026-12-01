@@ -1,11 +1,10 @@
-import Link from "next/link";
 import PageHeader from "@/components/ui/PageHeader";
 import Reveal from "@/components/ui/Reveal";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
+import VaultSpotlight from "@/components/ui/VaultSpotlight";
 import { RELEASES } from "@/data/releases";
 import { buildMetadata } from "@/lib/metadata";
-import { Download, Check, Sparkles, Bug, ShieldCheck, CalendarX } from "lucide-react";
+import { Download, Check, Plus, Bug, ShieldCheck, CalendarX } from "lucide-react";
 
 export const metadata = buildMetadata({
   title: "Release Notes",
@@ -25,42 +24,49 @@ export default function ReleasesPage() {
         description="A chronological history of CryptX releases. The download page always reflects the latest installable version; this page explains what changed."
       />
 
-      <section className="cx-container cx-section">
+      <section className="cx-container cx-section space-y-8">
         {!hasPublished ? (
           <Reveal>
-            <div className="cx-card flex flex-col items-center gap-3 border-dashed p-10 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 dark:bg-ink-muted dark:text-brand-300">
-                <CalendarX size={24} />
+            <VaultSpotlight className="flex flex-col items-center gap-4 border-dashed py-10 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eceff4] text-[#4b5565] dark:bg-[#1a1a1e] dark:text-[#a1a1aa]">
+                <CalendarX size={18} strokeWidth={1.5} />
               </span>
-              <h2 className="text-lg font-bold text-ink dark:text-white">No public releases yet</h2>
-              <p className="max-w-md text-sm leading-relaxed text-slatey">
-                CryptX hasn&apos;t published a signed release to the public yet. The planned first version is
-                outlined below. Once it ships, this page will show real dates, checksums, and notes
-                automatically.
+              <h2 className="text-lg font-medium text-ink dark:text-[#f4f4f5]">
+                No public releases yet
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                The planned release roadmap is outlined below. Check the download page for the
+                current installable APK status and checksums.
               </p>
               <Button href="/download" size="sm" icon={Download}>
                 Go to download
               </Button>
-            </div>
+            </VaultSpotlight>
           </Reveal>
         ) : null}
 
-        <div className="mt-10 space-y-8">
+        <div className="space-y-6">
           {RELEASES.map((r, idx) => {
             const isPlanned = r.status === "planned";
             return (
               <Reveal key={r.version} delay={idx * 0.04}>
-                <article className="cx-card overflow-hidden p-0">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hair bg-brand-50/50 px-6 py-4 dark:border-ink-muted dark:bg-ink-soft/50">
+                <VaultSpotlight className="!p-0">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.08] px-6 py-4 dark:border-white/[0.08]">
                     <div className="flex items-center gap-3">
-                      <h2 className="text-xl font-extrabold text-ink dark:text-white">
+                      <h2 className="text-xl font-semibold tracking-tight text-ink dark:text-[#f4f4f5]">
                         CryptX {r.version}
                       </h2>
-                      <Badge tone={isPlanned ? "neutral" : "success"}>
-                        {isPlanned ? "Planned" : r.channel}
-                      </Badge>
+                      <span
+                        className={`font-mono text-xs ${
+                          isPlanned
+                            ? "text-[#6b7487] dark:text-[#71717a]"
+                            : "text-success-600 dark:text-success-500"
+                        }`}
+                      >
+                        {isPlanned ? "planned" : r.channel}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-slatey">
+                    <div className="flex items-center gap-3 font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
                       <span>{r.minimumOs}</span>
                       <span aria-hidden>·</span>
                       <span>{r.releaseDate ? r.releaseDate : "Date TBA"}</span>
@@ -68,29 +74,26 @@ export default function ReleasesPage() {
                   </div>
 
                   <div className="p-6">
-                    <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
                       {r.summary}
                     </p>
 
-                    <div className="mt-6 grid gap-6 md:grid-cols-2">
-                      <ReleaseList icon={Sparkles} title="New features" items={r.features} tone="brand" />
-                      <ReleaseList icon={Check} title="Improvements" items={r.improvements} tone="success" />
-                      <ReleaseList icon={Bug} title="Bug fixes" items={r.fixes} tone="neutral" />
-                      <ReleaseList
-                        icon={ShieldCheck}
-                        title="Security"
-                        items={r.security}
-                        tone="success"
-                      />
+                    <div className="mt-6 grid items-start gap-8 border-t border-ink/[0.08] pt-6 lg:grid-cols-[1.1fr_0.9fr] dark:border-white/[0.08]">
+                      <ReleaseList icon={Plus} title="New features" items={r.features} />
+                      <div className="space-y-6">
+                        <ReleaseList icon={Check} title="Improvements" items={r.improvements} />
+                        <ReleaseList icon={ShieldCheck} title="Security" items={r.security} />
+                        <ReleaseList icon={Bug} title="Bug fixes" items={r.fixes} />
+                      </div>
                     </div>
                   </div>
-                </article>
+                </VaultSpotlight>
               </Reveal>
             );
           })}
         </div>
 
-        <Reveal className="mt-10 flex justify-center">
+        <Reveal className="flex justify-center pt-2">
           <Button href="/download" variant="outline" icon={Download}>
             Download the latest version
           </Button>
@@ -100,28 +103,31 @@ export default function ReleasesPage() {
   );
 }
 
-function ReleaseList({ icon: IconCmp, title, items, tone }) {
-  const tones = {
-    brand: "text-brand-600",
-    success: "text-success-600",
-    neutral: "text-slatey",
-  };
+function ReleaseList({ icon: IconCmp, title, items }) {
   return (
     <div>
-      <h3 className={`flex items-center gap-2 text-sm font-bold ${tones[tone]} dark:text-slate-200`}>
-        <IconCmp size={15} /> {title}
+      <h3 className="flex items-center gap-2 font-mono text-xs font-medium text-ink dark:text-[#f4f4f5]">
+        <IconCmp size={15} strokeWidth={1.5} className="text-brand-600 dark:text-brand-400" />
+        {title}
       </h3>
       {items && items.length > 0 ? (
         <ul className="mt-3 space-y-2">
           {items.map((it, i) => (
-            <li key={i} className="flex gap-2 text-sm leading-relaxed text-slatey">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600" />
-              {it}
+            <li
+              key={i}
+              className="flex gap-3 text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]"
+            >
+              <span className="mt-0.5 font-mono text-[11px] tabular-nums text-[#6b7487] dark:text-[#71717a]">
+                0{i + 1}
+              </span>
+              <span>{it}</span>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-slate-400">None for this release.</p>
+        <p className="mt-2 font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
+          None for this release.
+        </p>
       )}
     </div>
   );

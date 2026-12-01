@@ -10,9 +10,9 @@
 export const RELEASES = [
   {
     version: "1.0.0",
-    releaseDate: null, // set when the signed release is published
+    releaseDate: "2026-12-01",
     channel: "stable",
-    status: "planned", // "planned" | "beta" | "stable"
+    status: "stable",
     minimumOs: "Android 8.0+",
     summary:
       "First public release of CryptX: local-first encrypted vault, master password protection, biometric unlock, generator, password health, secure notes, categories, search, and encrypted backup.",
