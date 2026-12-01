@@ -452,12 +452,12 @@ const SCREENS = {
 export function PhoneFrame({ children, className = "" }) {
   return (
     <div className={`relative ${className}`}>
-      <div className="relative mx-auto w-[272px] rounded-[36px] border-8 border-[#11141c] bg-[#11141c] p-0 shadow-card dark:border-[#1a1e28]">
+      <div className="relative mx-auto w-[284px] rounded-[36px] border-8 border-[#11141c] bg-[#11141c] p-0 shadow-card dark:border-[#1a1e28]">
         <div
           className="absolute left-1/2 top-3 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-[#11141c]"
           aria-hidden
         />
-        <div className="relative h-[528px] w-full overflow-hidden rounded-[28px] bg-white">
+        <div className="relative h-[516px] w-full overflow-hidden rounded-[28px] bg-white">
           {children}
         </div>
       </div>

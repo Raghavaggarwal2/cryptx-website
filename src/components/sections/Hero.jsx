@@ -26,7 +26,7 @@ export default function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      <div className="cx-container grid items-center gap-10 py-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:py-20">
+      <div className="cx-container grid items-center gap-8 py-4 lg:min-h-[calc(100dvh-76px)] lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-6">
         {/* Left column: Editorial copy + Interactive Local Vault Inspector */}
         <motion.div variants={container} initial="hidden" animate="show" className="min-w-0">
           <motion.div variants={item} className="cx-eyebrow">
@@ -41,7 +41,7 @@ export default function Hero() {
 
           <motion.h1
             variants={item}
-            className="mt-4 text-4xl font-medium leading-[1.06] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[60px] dark:text-[#f4f4f5]"
+            className="mt-3 text-4xl font-medium leading-[1.04] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[56px] xl:text-[62px] dark:text-[#f4f4f5]"
           >
             Your passwords.
             <br />
@@ -53,13 +53,13 @@ export default function Hero() {
 
           <motion.p
             variants={item}
-            className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-slatey sm:text-lg dark:text-[#a1a1aa]"
+            className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-slatey sm:text-lg dark:text-[#a1a1aa]"
           >
             CryptX is a local-first password manager that keeps your encrypted vault on your own
             device. No account, no remote sync, no compromise.
           </motion.p>
 
-          <motion.div variants={item} className="mt-7 flex flex-wrap items-center gap-3">
+          <motion.div variants={item} className="mt-5 flex flex-wrap items-center gap-3">
             <Button href="/download" size="lg" icon={Download}>
               Download for Android
             </Button>
@@ -68,15 +68,15 @@ export default function Hero() {
             </Button>
           </motion.div>
 
-          <motion.div variants={item} className="mt-6 flex flex-wrap gap-2">
+          <motion.div variants={item} className="mt-4 flex flex-wrap gap-2">
             <TrustPill icon={UserX}>No account required</TrustPill>
             <TrustPill icon={CloudOff}>Offline-first</TrustPill>
             <TrustPill icon={Lock}>Encrypted vault</TrustPill>
           </motion.div>
 
           {/* Compact Interactive Local Vault Inspector */}
-          <motion.div variants={item} className="mt-8">
-            <VaultSpotlight className="!p-5">
+          <motion.div variants={item} className="mt-5">
+            <VaultSpotlight className="!p-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/[0.08] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#eceff4] text-ink dark:bg-[#1a1a1e] dark:text-[#f4f4f5]">
@@ -152,13 +152,11 @@ export default function Hero() {
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={reduce ? undefined : { opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.14, ease }}
-          className="flex justify-center"
+          className="flex justify-center lg:justify-end"
         >
-          <VaultSpotlight className="flex w-full items-center justify-center !p-8 sm:!p-10">
-            <PhoneFrame>
-              <AppScreen name="dashboard" />
-            </PhoneFrame>
-          </VaultSpotlight>
+          <PhoneFrame>
+            <AppScreen name="dashboard" />
+          </PhoneFrame>
         </motion.div>
       </div>
     </section>

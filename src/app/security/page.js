@@ -109,51 +109,100 @@ export default function SecurityPage() {
 
       {/* Backup security + limitations */}
       <section className="cx-section border-y border-ink/[0.08] bg-white dark:border-white/[0.08] dark:bg-[#0c0c0f]">
-        <div className="cx-container grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="cx-container grid items-start gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <Reveal>
             <span className="cx-eyebrow">Backup security</span>
-            <h2 className="mt-3 text-3xl font-medium tracking-tight text-ink sm:text-4xl dark:text-[#f4f4f5]">
+            <h2 className="mt-3 text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[42px] dark:text-[#f4f4f5]">
               Your backup, your keys
             </h2>
-            <p className="mt-4 text-pretty leading-relaxed text-slatey dark:text-[#a1a1aa]">
+            <p className="mt-4 text-pretty text-base leading-relaxed text-slatey dark:text-[#a1a1aa]">
               Any backup CryptX creates is encrypted before it leaves your device and is controlled by you.
               You decide where it is stored, and restoring it requires your recovery key. CryptX does not
               require that backups be uploaded to any service.
             </p>
+
+            <div className="mt-8 border-t border-ink/[0.08] dark:border-white/[0.08]">
+              {[
+                { k: "encryption", v: "Encrypted locally before export" },
+                { k: "storage", v: "Stored wherever you choose — no mandatory cloud" },
+                { k: "recovery", v: "Requires your separate recovery key to restore" },
+              ].map((row) => (
+                <div
+                  key={row.k}
+                  className="flex flex-col justify-between gap-1 border-b border-ink/[0.08] py-3.5 sm:flex-row sm:items-center sm:gap-4 dark:border-white/[0.08]"
+                >
+                  <span className="font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
+                    {row.k}
+                  </span>
+                  <span className="text-sm font-medium text-ink dark:text-[#f4f4f5]">
+                    {row.v}
+                  </span>
+                </div>
+              ))}
+            </div>
           </Reveal>
 
           <Reveal delay={0.05}>
-            <VaultSpotlight className="border-warn-500/20">
-              <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warn-50 text-warn-600 dark:bg-warn-700/15 dark:text-warn-500">
-                  <ShieldAlert size={18} strokeWidth={1.5} />
+            <VaultSpotlight>
+              <div className="flex items-center justify-between gap-3 border-b border-ink/[0.08] pb-4 dark:border-white/[0.08]">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eceff4] text-[#4b5565] dark:bg-[#1a1a1e] dark:text-[#a1a1aa]">
+                    <ShieldAlert size={18} strokeWidth={1.5} />
+                  </span>
+                  <h3 className="text-base font-medium text-ink dark:text-[#f4f4f5]">
+                    Limitations &amp; responsible disclosure
+                  </h3>
+                </div>
+                <span className="font-mono text-xs text-[#6b7487] dark:text-[#71717a]">
+                  4 notes
                 </span>
-                <h3 className="text-base font-medium text-ink dark:text-[#f4f4f5]">
-                  Limitations &amp; responsible disclosure
-                </h3>
               </div>
-              <ul className="mt-5 space-y-3 text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
-                <li>
-                  CryptX has <strong className="font-medium text-ink dark:text-[#f4f4f5]">not</strong> yet
-                  completed an independent security audit. We will say so explicitly only once one is
-                  finished — we will not imply a review that did not happen.
-                </li>
-                <li>
-                  No password manager can make your master password for you. If you lose it (and any
-                  recovery key), the encrypted data cannot be decrypted — by design.
-                </li>
-                <li>
-                  Device compromise, malware, or shoulder-surfing can affect any app. CryptX reduces risk;
-                  it does not eliminate the need for basic device hygiene.
-                </li>
-                <li>
-                  Found a vulnerability? Please report it responsibly via our{" "}
-                  <Link href="/contact" className="cx-link font-medium">
-                    contact page
-                  </Link>
-                  . Do not post exploits publicly first.
-                </li>
-              </ul>
+
+              <div className="divide-y divide-ink/[0.08] dark:divide-white/[0.08]">
+                <div className="flex items-start gap-4 py-4">
+                  <span className="mt-0.5 font-mono text-xs tabular-nums text-brand-600 dark:text-brand-400">
+                    01
+                  </span>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    CryptX has <strong className="font-medium text-ink dark:text-[#f4f4f5]">not</strong> yet
+                    completed an independent security audit. We will say so explicitly only once one is
+                    finished — we will not imply a review that did not happen.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4 py-4">
+                  <span className="mt-0.5 font-mono text-xs tabular-nums text-brand-600 dark:text-brand-400">
+                    02
+                  </span>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    No password manager can make your master password for you. If you lose it (and any
+                    recovery key), the encrypted data cannot be decrypted — by design.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4 py-4">
+                  <span className="mt-0.5 font-mono text-xs tabular-nums text-brand-600 dark:text-brand-400">
+                    03
+                  </span>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    Device compromise, malware, or shoulder-surfing can affect any app. CryptX reduces risk;
+                    it does not eliminate the need for basic device hygiene.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4 pt-4">
+                  <span className="mt-0.5 font-mono text-xs tabular-nums text-brand-600 dark:text-brand-400">
+                    04
+                  </span>
+                  <p className="text-sm leading-relaxed text-slatey dark:text-[#a1a1aa]">
+                    Found a vulnerability? Please report it responsibly via our{" "}
+                    <Link href="/contact" className="cx-link font-medium">
+                      contact page
+                    </Link>
+                    . Do not post exploits publicly first.
+                  </p>
+                </div>
+              </div>
             </VaultSpotlight>
           </Reveal>
         </div>
@@ -173,7 +222,7 @@ export default function SecurityPage() {
                     speed={26}
                   />
                 </span>
-                <h2 className="mt-4 text-3xl font-medium tracking-tight text-ink sm:text-4xl dark:text-[#f4f4f5]">
+                <h2 className="mt-4 text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[42px] dark:text-[#f4f4f5]">
                   Think you found a flaw?{" "}
                   <span className="font-serif italic font-normal text-brand-600 dark:text-brand-400">
                     Tell us first.

@@ -47,11 +47,11 @@
   }
 
   .cx-section {
-    @apply py-16 sm:py-20 lg:py-24;
+    @apply py-12 sm:py-14 lg:py-16;
   }
 
   .cx-eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-xs font-medium text-slatey;
+    @apply inline-flex items-center gap-2 font-mono text-[15px] font-medium text-brand-600;
   }
 
   .cx-card {
@@ -100,7 +100,7 @@
   box-shadow: none;
 }
 .dark .cx-eyebrow {
-  color: #a1a1aa;
+  color: #60a5fa;
 }
 
 /* Custom CryptX Scrollbar (thin obsidian/cobalt rail) */

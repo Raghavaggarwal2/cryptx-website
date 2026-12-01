@@ -10,7 +10,7 @@ export default function SectionHeading({
   return (
     <div className={`flex max-w-2xl flex-col gap-3 ${alignment} ${className}`}>
       {eyebrow ? <span className="cx-eyebrow">{eyebrow}</span> : null}
-      <h2 className="text-3xl font-medium tracking-tight text-ink sm:text-4xl dark:text-[#eef0f5]">
+      <h2 className="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px] dark:text-[#f4f4f5]">
         {title}
       </h2>
       {description ? (

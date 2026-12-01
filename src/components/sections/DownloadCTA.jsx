@@ -23,7 +23,7 @@ export default function DownloadCTA() {
               speed={26}
             />
           </span>
-          <h2 className="mt-4 text-3xl font-medium tracking-tight text-ink sm:text-4xl dark:text-[#f4f4f5]">
+          <h2 className="mt-4 text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px] dark:text-[#f4f4f5]">
             Take control of{" "}
             <span className="font-serif italic font-normal text-brand-600 dark:text-brand-400">
               your passwords

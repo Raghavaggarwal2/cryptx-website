@@ -26,7 +26,7 @@ export default function ProductIntro() {
       <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal>
           <span className="cx-eyebrow">Why CryptX</span>
-          <h2 className="mt-3 text-3xl font-medium tracking-tight text-ink sm:text-4xl dark:text-[#eef0f5]">
+          <h2 className="mt-3 text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-ink sm:text-4xl lg:text-[44px] dark:text-[#f4f4f5]">
             Your credentials, kept locally
           </h2>
           <p className="mt-5 text-pretty text-lg leading-relaxed text-slatey dark:text-[#a3a9b8]">
