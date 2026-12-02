@@ -73,13 +73,6 @@ Run `npm run validate:release` to check metadata before publishing.
 - iOS distribution decision (App Store vs EU web vs coming soon)
 - Actual app screenshots (current app UI is an **illustrative** mockup set)
 
-See `docs/ASSETS.md` for the screenshot checklist.
-
-## Deployment
-
-Recommended: Vercel + Cloudflare. See `docs/DEPLOYMENT.md` for the full steps,
-environment variables, and the release workflow.
-
 ## Security posture
 
 - Security headers (HSTS, CSP, nosniff, referrer, permissions-policy, frame-options)
